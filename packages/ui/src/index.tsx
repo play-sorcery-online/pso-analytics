@@ -95,6 +95,8 @@ interface DashboardProps {
   embedded?: boolean
   /** Offer the Site openings tab; the endpoint must serve `/site-openings`. */
   siteOpenings?: boolean
+  /** Offer the Meta tab (on by default); hosts can keep it to some viewers. */
+  metaTab?: boolean
   /** Host controls shown beside the Home link. */
   headerControls?: ReactNode
   /** Where Meta loads from when it differs from `endpoint`. */
@@ -460,10 +462,11 @@ function selectionQuery(format: Format, from: string, through: string, queue: st
 function GameAnalyticsDashboardInner({ endpoint, title = 'Game analytics', live = false,
   replayBaseUrl = 'https://playsorceryonline.com/replays', catalog = EMPTY_CATALOG, catalogError = null,
   limitedSourceFilter = false, avatarFilter = false, personal = false, embedded = false, siteOpenings = false,
-  headerControls, queue: controlledQueue, onQueueChange, metaUrl, gameTypes, metaExtension, extraTabs }: DashboardProps) {
+  metaTab = true, headerControls, queue: controlledQueue, onQueueChange, metaUrl, gameTypes, metaExtension, extraTabs }: DashboardProps) {
   const tabId = useId()
-  const tabs = useMemo<TabEntry[]>(() => [...DASHBOARD_TABS.filter(tab => tab.key !== 'sites' || siteOpenings), ...extraTabs ?? []],
-    [siteOpenings, extraTabs])
+  const tabs = useMemo<TabEntry[]>(() => [...DASHBOARD_TABS.filter(tab =>
+    (tab.key !== 'sites' || siteOpenings) && (tab.key !== 'meta' || metaTab)), ...extraTabs ?? []],
+    [siteOpenings, metaTab, extraTabs])
   const [activeTab, setActiveTab] = useState<string>(() => tabFromLocation(tabs))
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([])
   const [format, setFormat] = useState<Format>('constructed')
