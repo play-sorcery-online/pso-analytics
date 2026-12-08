@@ -43,6 +43,7 @@ Internal tools are not part of this package. A host adds them through props, and
 - `metaExtension`: extra Meta controls, notes, a replacement share value, extra columns (`{ key, label, header?, value, cell }`), hidden rows, a table class, and expandable Avatar rows (`rowDetails`). Rows and the Meta response carry any extra fields the endpoint returns.
 - `extraTabs`: `{ key, label, anchor, render }[]` adds tabs after the built-in ones; `render` gets `{ endpoint, query, active, replayBaseUrl }`.
 - `headerControls`: content beside the Home link.
+- `banner`: an announcement in the header under the game count (PSO links the Sorcerer's Summit meta report here).
 
 
 The query builder searches catalog names and recorded/custom names with partial words and typo tolerance. Avatar fields show avatars; card fields show other cards. Selecting a suggestion uses its full name, while “Use …” accepts an exact custom name. Typing alone does not silently submit an unselected misspelling. Keyboard arrows, Enter and Escape work in the picker. `/query-options` returns `{ releasedThrough, dataAvailable, totalGames, options: { name, kind: 'card' | 'avatar' }[] }`, scoped to the same game selection and restricted to names seen in at least 20 player-games across 10 matches, including for the public test proxy. Catalog search/custom entry remain usable if recorded suggestions cannot load.

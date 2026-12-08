@@ -99,6 +99,8 @@ interface DashboardProps {
   metaTab?: boolean
   /** Host controls shown beside the Home link. */
   headerControls?: ReactNode
+  /** Host announcement shown in the header under the game count, such as a link to an outside meta report. */
+  banner?: ReactNode
   /** Where Meta loads from when it differs from `endpoint`. */
   metaUrl?: string
   /** Offer a Game type filter and the query builder's game type rule; the endpoint must accept `queueType`. */
@@ -462,7 +464,7 @@ function selectionQuery(format: Format, from: string, through: string, queue: st
 function GameAnalyticsDashboardInner({ endpoint, title = 'Game analytics', live = false,
   replayBaseUrl = 'https://playsorceryonline.com/replays', catalog = EMPTY_CATALOG, catalogError = null,
   limitedSourceFilter = false, avatarFilter = false, personal = false, embedded = false, siteOpenings = false,
-  metaTab = true, headerControls, queue: controlledQueue, onQueueChange, metaUrl, gameTypes, metaExtension, extraTabs }: DashboardProps) {
+  metaTab = true, headerControls, banner, queue: controlledQueue, onQueueChange, metaUrl, gameTypes, metaExtension, extraTabs }: DashboardProps) {
   const tabId = useId()
   const tabs = useMemo<TabEntry[]>(() => [...DASHBOARD_TABS.filter(tab =>
     (tab.key !== 'sites' || siteOpenings) && (tab.key !== 'meta' || metaTab)), ...extraTabs ?? []],
@@ -722,6 +724,7 @@ function GameAnalyticsDashboardInner({ endpoint, title = 'Game analytics', live 
             {!live && population.releasedThrough ? <> · Released through {population.releasedThrough} UTC</> : null}
           </> : populationError ? 'Game count unavailable' : 'Loading game count…'}
         </p>
+        {banner}
         <details className="game-analytics__guide">
           <summary>How to read these numbers</summary>
           <dl>
