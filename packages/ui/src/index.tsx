@@ -14,6 +14,9 @@ import { differenceTone, toneClass, winRateTone } from './tone'
 import './style.css'
 
 type Format = 'constructed' | 'limited'
+
+/** Cards every Limited deck may add for free (the four basic sites and Spellslinger). */
+const LIMITED_FREE_CARD_NAMES = new Set(['spire', 'stream', 'valley', 'wasteland', 'spellslinger'])
 interface CardsResponse extends AnalyticsPopulation {
   generatedAt: number
   totalPlayerGames: number | null; cards: CardRow[]
@@ -648,7 +651,10 @@ function GameAnalyticsDashboardInner({ endpoint, title = 'Game analytics', live 
   const visibleMetrics = CARD_METRICS.filter(({ key }) => showAllStats || KEY_CARD_METRICS.includes(key) || key === sortKey)
   const maxDeckShare = useMemo(() => Math.max(0, ...(cards?.cards ?? []).map(card => card.deckShare ?? 0)), [cards])
   const cardHighlights = useMemo<Highlight[]>(() => {
-    const rows = cards?.dataAvailable ? cards.cards : []
+    // Limited decks get the basic sites (and Spellslinger) for free: they say nothing about the draft, so
+    // they stay in the table but never take an "At a glance" tile.
+    const rows = (cards?.dataAvailable ? cards.cards : [])
+      .filter(card => format !== 'limited' || !LIMITED_FREE_CARD_NAMES.has(card.cardName.trim().toLocaleLowerCase()))
     if (!rows.length) return []
     const minimum = minimumHighlightGames(rows.map(card => card.played.playerGames))
     const find = (name: string) => () => setSearch(name)
@@ -662,7 +668,7 @@ function GameAnalyticsDashboardInner({ endpoint, title = 'Game analytics', live 
     const low = pickBest(rows, card => (card.inDeck.playerGames ?? 0) >= minimum && card.inDeck.winRate !== null ? -card.inDeck.winRate : null)
     if (low) items.push({ key: 'low', label: 'Lowest win rate in deck', name: low.cardName, value: percent(low.inDeck.winRate), detail: 'win rate', tone: winRateTone(low.inDeck.winRate), onSelect: find(low.cardName) })
     return items
-  }, [cards])
+  }, [cards, format])
   const cardHighlightNote = cards?.dataAvailable && cards.cards.length
     ? `Win rates need ${minimumHighlightGames(cards.cards.map(card => card.played.playerGames))}+ games. Select one to find it.` : undefined
   const metaHighlights = useMemo<Highlight[]>(() => {
